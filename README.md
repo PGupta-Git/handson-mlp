@@ -6,7 +6,7 @@ The goal of this project is to teach you the fundamentals of Machine Learning in
 
 **Note**: If you are looking for the notebooks for the TensorFlow/Keras version of this book, check out [ageron/handson-ml3](https://github.com/ageron/handson-ml3).
 
-> **Polars fork:** this `polars_integration` branch is the community-maintained Polars port of [ageron/handson-mlp](https://github.com/ageron/handson-mlp), maintained at [PGupta-Git/handson-mlp](https://github.com/PGupta-Git/handson-mlp/tree/polars_integration). It tracks the upstream notebooks while keeping the dataframe code current with Polars 2.x and compatible versions of the surrounding ML/visualization stack. An upstream README link to this fork is proposed in [ageron/handson-mlp#41](https://github.com/ageron/handson-mlp/pull/41), following the discussion in [issue #23](https://github.com/ageron/handson-mlp/issues/23).
+> **Polars fork:** this `polars_integration` branch is the community-maintained Polars port of [ageron/handson-mlp](https://github.com/ageron/handson-mlp), maintained at [PGupta-Git/handson-mlp](https://github.com/PGupta-Git/handson-mlp/tree/polars_integration). It tracks the upstream notebooks while keeping the dataframe code current with Polars 2.x and compatible versions of the surrounding ML/visualization stack. Upstream now links to this fork directly from its README ([ageron/handson-mlp#41](https://github.com/ageron/handson-mlp/pull/41), following [issue #23](https://github.com/ageron/handson-mlp/issues/23)).
 
 ## Quick Start
 
@@ -42,6 +42,31 @@ If you're getting an HTTP error, make sure you're running the exact same code as
 **I'm getting an SSL error on MacOSX**
 
 You probably need to install the SSL certificates (see this [StackOverflow question](https://stackoverflow.com/questions/27835619/urllib-and-ssl-certificate-verify-failed-error)). If you downloaded Python from the official website, then run `/Applications/Python\ 3.12/Install\ Certificates.command` in a terminal (change `3.12` to whatever version you installed). If you installed Python using MacPorts, run `sudo port install curl-ca-bundle` in a terminal.
+
+**I'm getting an HTTP error (e.g. 504 Gateway Time-out) when calling `fetch_openml('mnist_784')`**
+
+OpenML servers occasionally experience temporary downtime, rate limits, or high latency. You can:
+1. Wait a few minutes and try again. Once downloaded, Scikit-Learn caches the dataset in `~/scikit_learn_data/`.
+2. Or download the dataset directly using `urllib` and `numpy`:
+
+```python
+from pathlib import Path
+import urllib.request
+import numpy as np
+from sklearn.utils import Bunch
+
+path = Path("datasets/mnist.npz")
+if not path.is_file():
+    Path("datasets").mkdir(parents=True, exist_ok=True)
+    url = "https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz"
+    urllib.request.urlretrieve(url, path)
+
+with np.load(path) as f:
+    X = np.concatenate([f["x_train"], f["x_test"]]).reshape(-1, 784)
+    y = np.concatenate([f["y_train"], f["y_test"]]).astype(str)
+
+mnist = Bunch(data=X, target=y, DESCR="MNIST dataset", details={}, url=url)
+```
 
 **I've installed this project locally. How do I update it to the latest version?**
 

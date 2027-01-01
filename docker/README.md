@@ -1,6 +1,6 @@
 # Hands-On Machine Learning in Docker
 
-These Docker instructions also apply to the maintained [Polars fork](https://github.com/PGupta-Git/handson-mlp/tree/polars_integration) of [ageron/handson-mlp](https://github.com/ageron/handson-mlp). For the Polars fork, build the image from the local `polars_integration` checkout so the container uses the fork's Polars/scikit-learn lockfile. The upstream README-link proposal is [PR #41](https://github.com/ageron/handson-mlp/pull/41).
+These Docker instructions also apply to the maintained [Polars fork](https://github.com/PGupta-Git/handson-mlp/tree/polars_integration) of [ageron/handson-mlp](https://github.com/ageron/handson-mlp). For the Polars fork, build the image from the local `polars_integration` checkout so the container uses the fork's Polars/scikit-learn lockfile. Upstream now links to this fork via merged [PR #41](https://github.com/ageron/handson-mlp/pull/41).
 
 If you would like to run and tweak the book's notebooks in a Docker container, you're in the right place!
 
@@ -26,7 +26,7 @@ Choose the appropriate image, depending on your platform.
 # CPU only
 docker pull ageron/handson-mlp:cpu
 
-# Nvidia GPU with CUDA 12.6 compute platform
+# Nvidia GPU with CUDA 12.6 compute platform (amd64 only)
 docker pull ageron/handson-mlp:cu126
 ```
 
@@ -44,15 +44,7 @@ The build uses the checkout's `.python-version` and frozen lockfile without addi
 
 The build context allowlist includes `.python-version` but excludes notebooks, host environments, and local secret files. On Linux/amd64, the locked PyTorch 2.8.0 wheel includes the CUDA 12.8 runtime even in the `cpu` image. This image runs on CPU without a GPU, but it is not a CPU-only wheel set or a GPU execution test.
 
-Box2D is optional. To include Chapter 19's Box2D exercises, build with the declared `box2d` extra:
-
-```bash
-docker build -t handson-mlp-polars:cpu-box2d -f docker/Dockerfile --build-arg PT_VARIANT=cpu --build-arg WITH_BOX2D=true .
-```
-
-The locked Box2D release is wheel-only. If your target platform has no compatible wheel, leave `WITH_BOX2D` disabled or select a supported Python/platform combination. The core notebooks do not require this extra.
-
-If you want to build the Nvidia CUDA 12.6 variant, replace `cpu` with `cu126`. The CUDA installation retains the PyTorch compatibility bounds declared in `pyproject.toml`; keep the Dockerfile and local GPU instructions aligned with those bounds when updating the fork. CUDA builds replace the lockfile's PyTorch family with compatible backend-specific wheels. In the commands below, I'll use `cpu`, but you can replace it with the appropriate variant for your hardware.
+The build supports both `amd64` and `arm64` architectures (installing the locked `box2d` extra on `amd64` and building `box2d-py` from source on `arm64`). If you want to build the Nvidia CUDA 12.6 variant, replace `cpu` with `cu126` (this requires an amd64 machine). The CUDA installation retains the PyTorch compatibility bounds declared in `pyproject.toml`. In the commands below, I'll use `cpu`, but you can replace `cpu` with the appropriate variant for your hardware.
 
 > NOTE: You can see the list of available variants by visiting [PyTorch's download page](https://pytorch.org/get-started/locally/) and selecting Linux (even if you are on Windows or MacOS).
 
@@ -81,7 +73,6 @@ cd handson-mlp
 docker run -it --rm --name homlp -p 8888:8888 -v "$PWD":/content handson-mlp-polars:cpu
 ```
 
-To use the optional Box2D image, replace `handson-mlp-polars:cpu` with `handson-mlp-polars:cpu-box2d` in the run command.
 
 If you are using an Nvidia GPU, you must add `--gpus all` to the list of options.
 
